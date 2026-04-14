@@ -1,0 +1,74 @@
+# =============================================================================
+# Release Pilot — systemd service unit
+# =============================================================================
+# Install:
+#   sudo cp deploy/release-pilot.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now release-pilot
+#
+# Logs:
+#   journalctl -u release-pilot -f
+#
+# This unit expects:
+#   - App installed at /opt/release-pilot
+#   - Node.js 20+ available at /usr/bin/node
+#   - A dedicated 'release-pilot' system user
+#   - .env file at /opt/release-pilot/.env
+#   - Private key at /opt/release-pilot/private-key.pem
+# =============================================================================
+
+[Unit]
+Description=Release Pilot — GitHub App for automated release management
+Documentation=https://github.com/mojosailor/release-pilot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=release-pilot
+Group=release-pilot
+WorkingDirectory=/opt/release-pilot
+ExecStart=/usr/bin/node src/index.js
+Restart=on-failure
+RestartSec=10
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+# --- Environment ---
+EnvironmentFile=/opt/release-pilot/.env
+
+# --- Security hardening ---
+# Restrict filesystem access
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/release-pilot
+PrivateTmp=yes
+
+# Restrict kernel/network access
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+
+# Restrict capabilities (app needs network only)
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+ProtectClock=yes
+ProtectHostname=yes
+
+# Memory/resource limits
+MemoryMax=256M
+CPUQuota=50%
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=release-pilot
+
+[Install]
+WantedBy=multi-user.target

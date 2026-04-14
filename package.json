@@ -1,0 +1,41 @@
+{
+  "name": "release-pilot",
+  "version": "1.0.0",
+  "description": "GitHub App for automated release management — creates releases, changelogs, and deployment tracking on tag push",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "dev:proxy": "NODE_ENV=development node --watch src/index-dev.js",
+    "proxy": "node src/dev-proxy.js",
+    "test": "node --test src/**/*.test.js",
+    "lint": "eslint src/",
+    "setup": "node scripts/setup.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "github-app",
+    "release-management",
+    "changelog",
+    "deployments",
+    "webhooks"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@octokit/auth-app": "^7.1.4",
+    "@octokit/rest": "^21.1.1",
+    "@octokit/webhooks": "^13.4.2",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "json5": "^2.2.3",
+    "pino": "^9.6.0",
+    "pino-pretty": "^13.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.18.0",
+    "smee-client": "^5.0.0"
+  },
+  "type": "module"
+}

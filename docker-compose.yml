@@ -1,0 +1,34 @@
+# =============================================================================
+# Release Pilot — Docker Compose
+# =============================================================================
+# Usage:
+#   cp .env.example .env       # fill in your values
+#   docker compose up -d
+#   docker compose logs -f
+# =============================================================================
+
+services:
+  release-pilot:
+    build: .
+    container_name: release-pilot
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - .env
+    volumes:
+      # Mount the private key read-only
+      - ./private-key.pem:/app/private-key.pem:ro
+    environment:
+      - PRIVATE_KEY_PATH=/app/private-key.pem
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
