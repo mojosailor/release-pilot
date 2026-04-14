@@ -187,9 +187,19 @@ docker compose logs -f
 
 ### Proxmox LXC + systemd (home lab)
 
-See the full guide: **[docs/proxmox-lxc-deployment.md](docs/proxmox-lxc-deployment.md)**
+One-command provisioning from the Proxmox host:
 
-Covers LXC creation, Node.js installation, systemd service setup with security hardening, reverse proxy options (Caddy / Tailscale Funnel / Nginx), monitoring, and updates.
+```bash
+git clone https://github.com/mojosailor/release-pilot.git /tmp/release-pilot
+bash /tmp/release-pilot/deploy/provision-lxc.sh \
+  --app-id 123456 \
+  --webhook-secret "your-secret" \
+  --pem-file /root/release-pilot.pem
+```
+
+This creates the LXC, installs Node.js, clones the repo, writes `.env`, copies the key, enables the systemd service, and runs a health check. Run with `--help` for all options.
+
+See the full guide: **[docs/proxmox-lxc-deployment.md](docs/proxmox-lxc-deployment.md)** for manual step-by-step, reverse proxy setup, monitoring, and troubleshooting.
 
 ### Bare Metal / VM
 
@@ -234,6 +244,7 @@ release-pilot/
 │   └── handlers/
 │       └── tag-push.js       # Orchestrates the full release flow
 ├── deploy/
+│   ├── provision-lxc.sh      # One-command Proxmox LXC provisioner
 │   └── release-pilot.service # systemd unit with security hardening
 ├── scripts/
 │   └── setup.js              # Interactive setup wizard

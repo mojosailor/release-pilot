@@ -4,6 +4,31 @@ Deploy Release Pilot inside a lightweight Proxmox LXC container running Ubuntu 2
 
 ---
 
+## One-Command Provisioning
+
+The fastest path. Run this on your Proxmox host:
+
+```bash
+# Clone the repo on your Proxmox host (or copy the script there)
+git clone https://github.com/mojosailor/release-pilot.git /tmp/release-pilot
+
+# Interactive — prompts for App ID, webhook secret, and .pem path
+bash /tmp/release-pilot/deploy/provision-lxc.sh
+
+# Or fully non-interactive
+bash /tmp/release-pilot/deploy/provision-lxc.sh \
+  --ctid 210 \
+  --app-id 123456 \
+  --webhook-secret "your-secret" \
+  --pem-file /root/release-pilot.pem
+```
+
+This creates the LXC, installs Node.js, clones the repo, writes the `.env`, copies the private key, installs the systemd service, starts it, and runs a health check. See `bash deploy/provision-lxc.sh --help` for all options.
+
+If you prefer to do it step by step, follow the manual guide below.
+
+---
+
 ## Prerequisites
 
 - Proxmox VE 8.x host with an Ubuntu 24.04 CT template downloaded
@@ -13,7 +38,9 @@ Deploy Release Pilot inside a lightweight Proxmox LXC container running Ubuntu 2
 
 ---
 
-## 1. Create the LXC Container
+## Manual Step-by-Step Guide
+
+### 1. Create the LXC Container
 
 From the Proxmox host shell (or the web UI under **Create CT**):
 
@@ -44,7 +71,7 @@ pct create 210 local:vztmpl/ubuntu-24.04-standard_24.04-2_amd64.tar.zst \
 
 ---
 
-## 2. Bootstrap the Container
+### 2. Bootstrap the Container
 
 Enter the container and install dependencies:
 
@@ -67,7 +94,7 @@ npm --version    # 10.x.x
 
 ---
 
-## 3. Create a Dedicated Service User
+### 3. Create a Dedicated Service User
 
 ```bash
 useradd --system --create-home --home-dir /opt/release-pilot \
@@ -76,7 +103,7 @@ useradd --system --create-home --home-dir /opt/release-pilot \
 
 ---
 
-## 4. Deploy the Application
+### 4. Deploy the Application
 
 ```bash
 # Clone the repo (or copy your build artifact)
@@ -94,7 +121,7 @@ npm ci --omit=dev
 
 ---
 
-## 5. Configure Environment
+### 5. Configure Environment
 
 ```bash
 # Copy and edit the env file
@@ -127,7 +154,7 @@ chmod 600 /opt/release-pilot/private-key.pem
 
 ---
 
-## 6. Install the systemd Service
+### 6. Install the systemd Service
 
 ```bash
 # Exit the release-pilot user shell back to root
